@@ -1,0 +1,35 @@
+name: Build Zygisk Module
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Android NDK
+        uses: nttld/setup-ndk@v1
+        with:
+          ndk-version: r25c
+
+      - name: Build with NDK
+        run: ndk-build APP_ABI=arm64-v8a
+
+      - name: Prepare module ZIP
+        run: |
+          mkdir -p magisk_module/zygisk
+          cp libs/arm64-v8a/libchams.so magisk_module/zygisk/arm64-v8a.so
+          cp module.prop magisk_module/
+          cd magisk_module
+          zip -r ../PUBG_Chams_Distance.zip *
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: PUBG_Chams_Distance
+          path: PUBG_Chams_Distance.zip
